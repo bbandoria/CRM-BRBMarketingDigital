@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Variáveis de Ambiente</title>
+</head>
+<body>
+    <h1>Teste de Variáveis de Ambiente</h1>
+    <div id="result"></div>
+
+    <script type="module">
+        // Simular o que o Vite faz
+        const env = {
+            VITE_SUPABASE_URL: 'https://edsmxovrlppggjivqbtp.supabase.co',
+            VITE_SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkc214b3ZybHBwZ2dqaXZxYnRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzgwNzQwMzIsImV4cCI6MjA1MzY1MDAzMn0.UudMKmO8Cq26IacbBmqs1Bq2LBtpomgPtAvXpPqMluw'
+        };
+
+        document.getElementById('result').innerHTML = `
+            <h3>Variáveis de Ambiente:</h3>
+            <p><strong>VITE_SUPABASE_URL:</strong> ${env.VITE_SUPABASE_URL}</p>
+            <p><strong>VITE_SUPABASE_ANON_KEY:</strong> ${env.VITE_SUPABASE_ANON_KEY ? '✅ Configurado' : '❌ Não configurado'}</p>
+            
+            <h3>Teste de Conexão:</h3>
+            <button onclick="testConnection()">Testar Conexão Supabase</button>
+        `;
+
+        async function testConnection() {
+            try {
+                const response = await fetch('https://edsmxovrlppggjivqbtp.supabase.co/rest/v1/client_configs?select=*&limit=1', {
+                    headers: {
+                        'apikey': env.VITE_SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${env.VITE_SUPABASE_ANON_KEY}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('result').innerHTML += `
+                        <h3>✅ Conexão bem-sucedida!</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML += `
+                        <h3>❌ Erro na conexão:</h3>
+                        <p>Status: ${response.status}</p>
+                        <p>StatusText: ${response.statusText}</p>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML += `
+                    <h3>❌ Erro na conexão:</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
